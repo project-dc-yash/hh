@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-Phase Smart Power Monitor</title>
+    <style>
+        /* CSS STYLES */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --phase-r: #ef4444; /* Red */
+            --phase-y: #eab308; /* Yellow */
+            --phase-b: #3b82f6; /* Blue */
+            --accent: #10b981; /* Temperature/Success */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            padding: 2rem;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            width: 90%;
+            max-width: 1200px;
+        }
+
+        /* Card Design */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 6px;
+        }
+
+        /* Phase Colors */
+        .r-phase::before { background: var(--phase-r); box-shadow: 0 2px 15px var(--phase-r); }
+        .y-phase::before { background: var(--phase-y); box-shadow: 0 2px 15px var(--phase-y); }
+        .b-phase::before { background: var(--phase-b); box-shadow: 0 2px 15px var(--phase-b); }
+
+        .phase-title { font-size: 1.2rem; margin-bottom: 20px; color: #94a3b8; }
+
+        /* Data Rows */
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+        }
+
+        .data-label { color: #94a3b8; font-size: 0.8rem; font-weight: bold; }
+        .data-value { font-size: 1.6rem; font-weight: 700; font-family: 'Courier New', monospace; }
+
+        /* Temperature Section */
+        .system-status {
+            margin-top: 30px;
+            width: 90%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .temp-card {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--accent);
+            padding: 15px 40px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .temp-icon { font-size: 1.5rem; }
+        .temp-val { color: var(--accent); font-size: 1.5rem; font-weight: bold; }
+
+        
+        /* Separator and Footer Links */
+        .hr {
+            height: 2px;
+            margin: 100px 0 50px 0;
+            background: rgba(255, 255, 255, .2);
+        }
+        .foot-lnk {
+            text-align: center;
+        }
+        .foot-lnk a, .foot-lnk label {
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .foot-lnk a:hover, .foot-lnk label:hover {
+            color: #3f647d;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚡ Smart Phase Monitor</h1>
+    </header>
+
+    <div class="dashboard">
+        <div class="card r-phase">
+            <div class="phase-title">PHASE RED (R)</div>
+            <div class="data-row">
+                <span class="data-label">VOLTAGE</span>
+                <span class="data-value" id="vR">230.5V</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">CURRENT</span>
+                <span class="data-value" id="iR">4.21A</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">POWER</span>
+                <span class="data-value" id="pR">0.97kW</span>
+            </div>
+            <h4>
+                <a href="192.168.4.1">IOT live monitoring using nodemcu esp32 </a> </h4>
+
+        </div>
+
+        <div class="card y-phase">
+            <div class="phase-title">PHASE YELLOW (Y)</div>
+            <div class="data-row">
+                <span class="data-label">VOLTAGE</span>
+                <span class="data-value" id="vY">228.1V</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">CURRENT</span>
+                <span class="data-value" id="iY">3.85A</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">POWER</span>
+                <span class="data-value" id="pY">0.88kW</span>
+            </div>
+            <h4>
+                <a href="ElectricityBillCode.html">IOT live monitoring using nodemcu esp32</a> </h4>
+        </div>
+
+        <div class="card b-phase">
+            <div class="phase-title">PHASE BLUE (B)</div>
+            <div class="data-row">
+                <span class="data-label">VOLTAGE</span>
+                <span class="data-value" id="vB">232.0V</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">CURRENT</span>
+                <span class="data-value" id="iB">4.10A</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">POWER</span>
+                <span class="data-value" id="pB">0.95kW</span>
+            </div>
+            <h4>
+                <a href="ElectricityBillCode.html">IOT live monitoring using nodemcu esp32</a> </h4>
+        </div>
+        
+    </div>
+
+    <div class="system-status">
+        <div class="temp-card">
+            <span class="temp-icon">🌡️</span>
+            <span class="data-label">MOTOR TEMP:</span>
+            <span class="temp-val" id="temp">42.5°C</span>
+        </div>
+    </div>
+    <div class="hr"></div>
+    <div class="foot-lnk">
+        <h1>
+        <a href="ElectricityBillCode.html">IOt live monitoring using nodemcu esp32</a> </h1>
+    </div>
+
+
+    <script>
+        // Use this function to update values from your ESP32 JSON response
+        function updateData() {
+            // Replace this with your actual ESP32 fetch call
+            // fetch('/data').then(res => res.json()).then(data => { ... })
+        }
+        setInterval(updateData, 1000);
+    </script>
+</body>
+</html> 

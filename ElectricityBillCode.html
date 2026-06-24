@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mahavitaran Digital Bill</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 20px; }
+        .bill-container { 
+            width: 800px; background: white; margin: auto; padding: 30px; 
+            border: 2px solid #005a9c; border-top: 15px solid #005a9c;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .logo-text { color: #005a9c; font-weight: bold; font-size: 24px; }
+        .bill-details { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f8f9fa; color: #333; }
+
+        .total-box { 
+            background: #eef7ff; padding: 20px; margin-top: 20px; 
+            border: 1px solid #005a9c; text-align: right; 
+        }
+        .grand-total { font-size: 24px; color: #d32f2f; font-weight: bold; }
+        
+        .btn-panel { text-align: center; margin-bottom: 20px; }
+        .btn { 
+            background: #005a9c; color: white; padding: 10px 25px; 
+            border: none; border-radius: 5px; cursor: pointer; font-size: 16px; 
+        }
+        .btn:hover { background: #003d6b; }
+    </style>
+</head>
+<body>
+
+    <div class="btn-panel">
+        <button class="btn" onclick="generatePDF()">📥 Download Bill as PDF</button>
+    </div>
+
+    <div id="print-area" class="bill-container">
+        <div class="header">
+            <div>
+                <div class="logo-text">MAHAVITARAN</div>
+                <small>Maharashtra State Electricity Distribution Co. Ltd.</small>
+            </div>
+            <div style="text-align: right;">
+                <strong>INVOICE: #ESP32-9921</strong><br>
+                Date: <span id="bill-date"></span>
+            </div>
+        </div>
+
+        <div class="bill-details">
+            <div>
+                <strong>Consumer Details:</strong><br>
+                Smart Motor Project Lab<br>
+                3-Phase Supply Monitoring System<br>
+                ESP32 Node ID: 001
+            </div>
+            <div style="text-align: right;">
+                <strong>Billing Period:</strong><br>
+                24 Hours (Daily Log)<br>
+                Cycle: Daily
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Units (kWh)</th>
+                    <th>Rate (₹)</th>
+                    <th>Amount (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Energy Charges (Total Consumption)</td>
+                    <td id="total-units">12.50</td>
+                    <td>7.43</td>
+                    <td id="energy-charge">92.87</td>
+                </tr>
+                <tr>
+                    <td>Fixed Charges</td>
+                    <td>--</td>
+                    <td>--</td>
+                    <td>110.00</td>
+                </tr>
+                <tr>
+                    <td>Wheeling Charges (per unit)</td>
+                    <td>12.50</td>
+                    <td>1.38</td>
+                    <td id="wheeling-charge">17.25</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="total-box">
+            <div>Tax & Electricity Duty (16%): ₹<span id="tax-amt">35.20</span></div>
+            <hr>
+            <div class="grand-total">Total Bill Amount: ₹<span id="grand-total">255.32</span></div>
+        </div>
+
+        <div style="margin-top: 30px; font-size: 12px; color: #777; text-align: center;">
+            This is a computer-generated bill from ESP32 Smart Monitoring System. No signature required.
+        </div>
+    </div>
+
+    <script>
+        // Function to update date automatically
+        document.getElementById('bill-date').innerText = new Date().toLocaleDateString();
+
+        // PDF Generation Logic
+        function generatePDF() {
+            const element = document.getElementById('print-area');
+            const opt = {
+                margin:       0.5,
+                filename:     'Mahavitaran_Bill.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // ESP32 Data Integration Placeholder
+        function updateBill(units) {
+            const rate = 7.43;
+            const wheelingRate = 1.38;
+            const fixed = 110;
+            
+            let energy = units * rate;
+            let wheeling = units * wheelingRate;
+            let tax = (energy + wheeling + fixed) * 0.16;
+            let total = energy + wheeling + fixed + tax;
+
+            document.getElementById('total-units').innerText = units.toFixed(2);
+            document.getElementById('energy-charge').innerText = energy.toFixed(2);
+            document.getElementById('wheeling-charge').innerText = wheeling.toFixed(2);
+            document.getElementById('tax-amt').innerText = tax.toFixed(2);
+            document.getElementById('grand-total').innerText = total.toFixed(2);
+        }
+    </script>
+</body>
+</html>

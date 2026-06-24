@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Helmet Monitoring System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 24px;
+            color: white;
+        }
+
+        .helmet-icon {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .temp-icon {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .smoke-icon {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .humidity-icon {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .status-safe {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .gauge-container {
+            width: 100%;
+            height: 120px;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .gauge {
+            width: 120px;
+            height: 60px;
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .gauge-circle {
+            width: 120px;
+            height: 120px;
+            border: 20px solid;
+            border-radius: 50%;
+            position: absolute;
+            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+        }
+
+        .alert-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .alert-icon {
+            width: 50px;
+            height: 50px;
+            background: #f5576c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 20px;
+        }
+
+        .alert-list {
+            list-style: none;
+        }
+
+        .alert-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert-item.info {
+            border-left-color: #4facfe;
+        }
+
+        .alert-item.warning {
+            border-left-color: #ffc107;
+        }
+
+        .alert-item.danger {
+            border-left-color: #f5576c;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .last-update {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-hard-hat"></i> Smart Safety Helmet Monitor</h1>
+            <p class="subtitle">Real-time monitoring of worker safety and environmental conditions</p>
+        </header>
+
+        <div class="dashboard">
+            <!-- Helmet Status Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon helmet-icon">
+                        <i class="fas fa-hard-hat"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Helmet Status</h3>
+                        <div id="helmetStatus" class="status-badge status-safe">WEARING</div>
+                    </div>
+                </div>
+                <div class="card-value" id="helmetValue">ON</div>
+                <p>IR Sensor Monitoring Active</p>
+            </div>
+
+            <!-- Temperature Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon temp-icon">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Temperature</h3>
+                        <div id="tempStatus" class="status-badge status-safe">NORMAL</div>
+                    </div>
+                </div>
+                <div class="card-value" id="tempValue">25°C</div>
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-circle" style="border-color: #f093fb; transform: rotate(45deg);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Smoke Detection Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon smoke-icon">
+                        <i class="fas fa-smog"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Smoke Level</h3>
+                        <div id="smokeStatus" class="status-badge status-safe">SAFE</div>
+                    </div>
+                </div>
+                <div class="card-value" id="smokeValue">120 PPM</div>
+                <p>MQ2 Sensor Active</p>
+            </div>
+
+            <!-- Humidity Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon humidity-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Humidity</h3>
+                        <div id="humidityStatus" class="status-badge status-safe">NORMAL</div>
+                    </div>
+                </div>
+                <div class="card-value" id="humidityValue">45%</div>
+                <p>DHT11 Sensor Active</p>
+            </div>
+        </div>
+
+        <!-- Alert Panel -->
+        <div class="alert-panel">
+            <div class="alert-header">
+                <div class="alert-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2>Alerts & Notifications</h2>
+            </div>
+            <ul class="alert-list" id="alertList">
+                <li class="alert-item info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>System initialized. All sensors active.</span>
+                </li>
+                <li class="alert-item info">
+                    <i class="fas fa-wifi"></i>
+                    <span>Connected to ESP32 device.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" onclick="refreshData()">
+                <i class="fas fa-sync-alt"></i> Refresh Data
+            </button>
+            <button class="nav-btn" onclick="viewHistory()">
+                <i class="fas fa-history"></i> View History
+            </button>
+            <button class="nav-btn" onclick="manageAlerts()">
+                <i class="fas fa-bell"></i> Alert Settings
+            </button>
+            <button class="nav-btn" onclick="exportReport()">
+                <i class="fas fa-download"></i> Export Report
+            </button>
+            <button class="nav-btn" onclick="emergencyStop()">
+                <i class="fas fa-exclamation-triangle"></i> Emergency Stop
+            </button>
+        </div>
+
+        <div class="last-update">
+            <p>Last Updated: <span id="lastUpdateTime">--:--:--</span></p>
+            <p>Device Status: <span id="deviceStatus" style="color: #43e97b;">Connected</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Simulated data (Replace with actual API calls)
+        let sensorData = {
+            helmetOn: true,
+            temperature: 25,
+            humidity: 45,
+            smokeLevel: 120,
+            lastUpdate: new Date().toLocaleTimeString()
+        };
+
+        // Update display function
+        function updateDisplay() {
+            // Update helmet status
+            document.getElementById('helmetValue').textContent = 
+                sensorData.helmetOn ? 'ON' : 'OFF';
+            document.getElementById('helmetStatus').textContent = 
+                sensorData.helmetOn ? 'WEARING' : 'NOT WEARING';
+            document.getElementById('helmetStatus').className = 
+                'status-badge ' + (sensorData.helmetOn ? 'status-safe' : 'status-danger');
+
+            // Update temperature
+            document.getElementById('tempValue').textContent = 
+                sensorData.temperature.toFixed(1) + '°C';
+            document.getElementById('tempStatus').textContent = 
+                sensorData.temperature > 35 ? 'HIGH' : 'NORMAL';
+            document.getElementById('tempStatus').className = 
+                'status-badge ' + (sensorData.temperature > 35 ? 'status-danger' : 'status-safe');
+
+            // Update smoke level
+            document.getElementById('smokeValue').textContent = 
+                sensorData.smokeLevel.toFixed(0) + ' PPM';
+            document.getElementById('smokeStatus').textContent = 
+                sensorData.smokeLevel > 300 ? 'DANGER' : 'SAFE';
+            document.getElementById('smokeStatus').className = 
+                'status-badge ' + (sensorData.smokeLevel > 300 ? 'status-danger' : 'status-safe');
+
+            // Update humidity
+            document.getElementById('humidityValue').textContent = 
+                sensorData.humidity.toFixed(1) + '%';
+            document.getElementById('humidityStatus').textContent = 
+                sensorData.humidity > 80 ? 'HIGH' : 'NORMAL';
+            document.getElementById('humidityStatus').className = 
+                'status-badge ' + (sensorData.humidity > 80 ? 'status-warning' : 'status-safe');
+
+            // Update time
+            document.getElementById('lastUpdateTime').textContent = 
+                sensorData.lastUpdate;
+
+            // Check for alerts
+            checkAlerts();
+        }
+
+        // Check for alerts and update alert list
+        function checkAlerts() {
+            const alertList = document.getElementById('alertList');
+            alertList.innerHTML = '';
+
+            // Add system status
+            addAlert('System operational', 'info', 'fas fa-check-circle');
+
+            if (!sensorData.helmetOn) {
+                addAlert('Helmet not being worn! Safety violation!', 'danger', 'fas fa-exclamation-triangle');
+            }
+
+            if (sensorData.temperature > 35) {
+                addAlert('High temperature detected: ' + sensorData.temperature + '°C', 'warning', 'fas fa-thermometer-full');
+            }
+
+            if (sensorData.smokeLevel > 300) {
+                addAlert('High smoke level detected: ' + sensorData.smokeLevel + ' PPM', 'danger', 'fas fa-fire');
+            }
+
+            if (sensorData.humidity > 80) {
+                addAlert('High humidity level: ' + sensorData.humidity + '%', 'warning', 'fas fa-tint');
+            }
+        }
+
+        function addAlert(message, type, iconClass) {
+            const alertList = document.getElementById('alertList');
+            const alertItem = document.createElement('li');
+            alertItem.className = `alert-item ${type}`;
+            alertItem.innerHTML = `<i class="${iconClass}"></i> <span>${message}</span>`;
+            alertList.appendChild(alertItem);
+        }
+
+        // Navigation functions
+        function refreshData() {
+            // Simulate new data
+            sensorData = {
+                helmetOn: Math.random() > 0.1,
+                temperature: 20 + Math.random() * 15,
+                humidity: 30 + Math.random() * 50,
+                smokeLevel: 50 + Math.random() * 300,
+                lastUpdate: new Date().toLocaleTimeString()
+            };
+            updateDisplay();
+            showNotification('Data refreshed successfully');
+        }
+
+        function viewHistory() {
+            showNotification('Opening historical data...');
+            // Implement history view
+        }
+
+        function manageAlerts() {
+            showNotification('Opening alert settings...');
+            // Implement alert management
+        }
+
+        function exportReport() {
+            showNotification('Generating and downloading report...');
+            // Implement report generation
+        }
+
+        function emergencyStop() {
+            if (confirm('Are you sure you want to trigger emergency stop?')) {
+                showNotification('Emergency stop triggered!');
+                // Implement emergency stop logic
+            }
+        }
+
+        function showNotification(message) {
+            // Simple notification
+            alert(message);
+        }
+
+        // Initialize display
+        updateDisplay();
+
+        // Auto-refresh every 10 seconds
+        setInterval(refreshData, 10000);
+
+        // WebSocket connection for real-time updates (uncomment when backend is ready)
+        /*
+        const ws = new WebSocket('ws://your-esp32-ip:81');
+        ws.onmessage = function(event) {
+            sensorData = JSON.parse(event.data);
+            updateDisplay();
+        };
+        */
+    </script>
+</body>
+</html>
